@@ -68,6 +68,11 @@ bool Connection::usable() const {
     return poll(&socket, 1, 0) == 0;
 }
 
+QString keysymName(unsigned long keysym) {
+    const char* name = XKeysymToString(keysym);
+    return name == nullptr ? QString() : QString::fromLatin1(name);
+}
+
 int keyCodeFor(const Connection& connection, const QString& keysymName) {
     const KeySym symbol = XStringToKeysym(keysymName.toLatin1().constData());
     if (symbol == NoSymbol || !connection.usable()) {

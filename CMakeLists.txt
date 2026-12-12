@@ -42,6 +42,7 @@ add_library(easytask_x11 STATIC
     src/x11/isolated_screen.cpp
     src/x11/isolated_screen_windows.cpp
     src/x11/screen_player.cpp
+    src/x11/window_title.cpp
 )
 target_include_directories(easytask_x11 PUBLIC src)
 target_link_libraries(easytask_x11

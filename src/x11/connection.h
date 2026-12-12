@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QString>
 
 #include <atomic>
 
@@ -25,6 +26,9 @@ private:
     _XDisplay* display_ = nullptr;
     std::atomic<bool> lost_ = false;
 };
+
+/// Name of an X11 keysym value, or empty if unknown.
+QString keysymName(unsigned long keysym);
 
 /// Key code of an X11 keysym name, or zero if the layout does not have it.
 int keyCodeFor(const Connection& connection, const QString& keysymName);
