@@ -36,6 +36,7 @@ ControlPanel::ControlPanel(MacroSession& session, QWidget* parent)
     buildPlayback(layout);
     buildHotkeys(layout);
     connect(&session_, &MacroSession::stateChanged, this, &ControlPanel::refreshButtons);
+    connect(&session_, &MacroSession::hotkeysChanged, this, &ControlPanel::refreshButtons);
     showSettings();
 }
 
@@ -86,6 +87,7 @@ void ControlPanel::buildPlayback(QVBoxLayout* layout) {
 }
 
 void ControlPanel::buildHotkeys(QVBoxLayout* layout) {
+    recordKey_->setObjectName("recordKey");
     auto* group = new QGroupBox(tr("Hotkeys"));
     auto* grid = new QGridLayout(group);
     grid->addWidget(new QLabel(tr("Record/stop")), 0, 0);
@@ -114,7 +116,7 @@ void ControlPanel::readHotkeys() {
     }
     session_.applyHotkeys();
     session_.persist();
-    emit session_.settingsChanged();
+    emit session_.hotkeysChanged();
 }
 
 void ControlPanel::showSettings() {

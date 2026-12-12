@@ -47,7 +47,8 @@ public:
 
 signals:
     void stepsChanged(int selectedRow);
-    void settingsChanged();
+    void settingsChanged(); ///< Every setting was replaced.
+    void hotkeysChanged();
     void stateChanged();
     void stepStarted(int row);
     void statusChanged(const QString& text);

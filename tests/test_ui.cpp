@@ -1,6 +1,8 @@
 #include "ui/main_window.h"
+#include "ui/program_panel.h"
 #include "ui/step_editor.h"
 
+#include <QComboBox>
 #include <QListWidget>
 #include <QPushButton>
 #include <QStandardPaths>
@@ -59,6 +61,16 @@ private slots:
         session().removeStep(0);
         window_ = std::make_unique<MainWindow>(config(), "EasyTask ui test");
         QCOMPARE(session().steps().size(), 1U);
+    }
+
+    void changingAHotkeyKeepsTypedText() {
+        auto* program = window_->findChild<LazyComboBox*>();
+        program->setEditText("typed command");
+        auto* recordKey = window_->findChild<QComboBox*>("recordKey");
+        recordKey->setCurrentText("F8");
+        emit recordKey->activated(recordKey->currentIndex());
+        QCOMPARE(program->currentText(), QStringLiteral("typed command"));
+        QCOMPARE(session().settings().recordKey, QStringLiteral("F8"));
     }
 
     void recordsWithTheHotkey() {

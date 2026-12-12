@@ -21,6 +21,7 @@ MainWindow::MainWindow(const QString& configPath, const QString& screenTitle)
     connect(playShortcut_, &QShortcut::activated, this, [this] { session_.togglePlayback(); });
     connect(&session_, &MacroSession::statusChanged, status_, &QLabel::setText);
     connect(&session_, &MacroSession::settingsChanged, this, &MainWindow::showSettings);
+    connect(&session_, &MacroSession::hotkeysChanged, this, &MainWindow::showHotkeys);
     connect(&session_, &MacroSession::failed, this, [this](const QString& message) {
         // Queued, so a modal box never runs inside the code that reported the problem.
         QTimer::singleShot(0, this,
@@ -65,6 +66,11 @@ void MainWindow::showSettings() {
     program_->showSettings();
     control_->showSettings();
     floating_->setChecked(s.floatingClock);
+    showHotkeys();
+}
+
+void MainWindow::showHotkeys() {
+    const Settings& s = session_.settings();
     recordShortcut_->setKey(QKeySequence(s.recordKey));
     playShortcut_->setKey(QKeySequence(s.playKey));
 }

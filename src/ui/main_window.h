@@ -33,6 +33,7 @@ protected:
 private:
     void buildLayout();
     void showSettings();
+    void showHotkeys();
     void updateClocks();
     void showFloatingClock(bool visible);
 
