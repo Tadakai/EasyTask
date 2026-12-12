@@ -1,5 +1,7 @@
 #include "x11/isolated_screen.h"
 
+#include "system/command.h"
+
 #include <QElapsedTimer>
 #include <QStandardPaths>
 
@@ -120,7 +122,8 @@ bool IsolatedScreen::setKeyboard(const KeyboardLayout& keyboard) {
     if (!keyboard.variant.isEmpty()) {
         arguments << "-variant" << keyboard.variant;
     }
-    const bool applied = QProcess::execute("setxkbmap", arguments) == 0;
+    // The timeout keeps a stuck command from freezing the window.
+    const bool applied = runCommand("setxkbmap", arguments).has_value();
     // A new connection reads the new key map.
     control_ = std::make_unique<Connection>(display_);
     return applied;
