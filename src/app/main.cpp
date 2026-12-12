@@ -25,7 +25,8 @@ void onSignal(int) {
     [[maybe_unused]] const auto written = ::write(signalPipe[1], &byte, 1);
 }
 
-/// Makes Ctrl+C and kill close the window, so the isolated screen is stopped too.
+/// Makes Ctrl+C, kill and closing the terminal close the window, so the isolated screen is stopped
+/// too.
 void closeOnSignals(QWidget& window) {
     if (::pipe(signalPipe.data()) != 0) {
         qWarning("Signal handling is not available");
@@ -38,6 +39,7 @@ void closeOnSignals(QWidget& window) {
     });
     std::signal(SIGINT, onSignal);
     std::signal(SIGTERM, onSignal);
+    std::signal(SIGHUP, onSignal); // the terminal was closed
 }
 
 /// Prints what was detected on this system.
