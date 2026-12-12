@@ -12,8 +12,10 @@ find_package(Qt6 6.4 REQUIRED COMPONENTS Core Test)
 add_compile_options(-Wall -Wextra -Wpedantic -Werror)
 
 add_library(easytask_core STATIC
+    src/core/macro_file.cpp
     src/core/playback.cpp
     src/core/step.cpp
+    src/core/step_json.cpp
 )
 target_include_directories(easytask_core PUBLIC src)
 target_link_libraries(easytask_core PUBLIC Qt6::Core)

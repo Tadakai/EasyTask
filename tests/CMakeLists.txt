@@ -6,3 +6,4 @@ endfunction()
 
 easytask_add_test(test_step easytask_core)
 easytask_add_test(test_playback easytask_core)
+easytask_add_test(test_macro_file easytask_core)
