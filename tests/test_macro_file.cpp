@@ -40,6 +40,17 @@ private slots:
         QVERIFY(!loadMacro(directory_.filePath("missing.json")).error.isEmpty());
     }
 
+    void limitsValuesFromTheFile() {
+        const auto path = write(R"({"format": "easytask-macro", "version": 1,
+            "settings": {"width": 0, "height": 1000000, "repeats": -5, "pauseSeconds": -1},
+            "steps": [{"type": "recording", "events": [[0, 0, 9999, 1, 1]]}]})");
+        const LoadResult result = loadMacro(path);
+        QCOMPARE(result.macro->settings.screenSize, QSize(100, 9999));
+        QCOMPARE(result.macro->settings.repeats, 1);
+        QCOMPARE(result.macro->settings.pauseSeconds, 0.0);
+        QCOMPARE(result.skippedSteps, 1);
+    }
+
     void countsSkippedSteps() {
         const auto path = write(R"({"format": "easytask-macro", "version": 1,
             "steps": [{"type": "wait", "seconds": -1}, {"type": "wait", "seconds": 1}]})");

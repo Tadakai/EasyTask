@@ -33,12 +33,12 @@ QJsonObject settingsToJson(const Settings& s) {
 Settings settingsFromJson(const QJsonObject& o) {
     Settings s;
     s.program = o["program"].toString();
-    s.screenSize = {o["width"].toInt(s.screenSize.width()),
-                    o["height"].toInt(s.screenSize.height())};
+    s.screenSize = {std::clamp(o["width"].toInt(s.screenSize.width()), 100, 9999),
+                    std::clamp(o["height"].toInt(s.screenSize.height()), 100, 9999)};
     s.layout = o["layout"].toString(s.layout);
-    s.repeats = std::max(1, o["repeats"].toInt(s.repeats));
+    s.repeats = std::clamp(o["repeats"].toInt(s.repeats), 1, 1'000'000);
     s.repeatForever = o["forever"].toBool(s.repeatForever);
-    s.pauseSeconds = std::max(0.0, o["pauseSeconds"].toDouble(s.pauseSeconds));
+    s.pauseSeconds = std::clamp(o["pauseSeconds"].toDouble(s.pauseSeconds), 0.0, 100'000.0);
     s.recordKey = o["recordKey"].toString(s.recordKey);
     s.playKey = o["playKey"].toString(s.playKey);
     s.floatingClock = o["floatingClock"].toBool(s.floatingClock);

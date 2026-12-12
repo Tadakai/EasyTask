@@ -52,8 +52,13 @@ std::optional<InputEvent> eventFromJson(const QJsonValue& value) {
     if (type < 0 || type > static_cast<int>(EventType::Motion)) {
         return std::nullopt;
     }
-    return InputEvent{fields[0].toDouble(), static_cast<EventType>(type), fields[2].toInt(),
-                      fields[3].toInt(), fields[4].toInt()};
+    // X11 key codes and button numbers fit in one byte.
+    const int detail = fields[2].toInt(-1);
+    if (detail < 0 || detail > 255) {
+        return std::nullopt;
+    }
+    return InputEvent{fields[0].toDouble(), static_cast<EventType>(type), detail, fields[3].toInt(),
+                      fields[4].toInt()};
 }
 
 std::optional<Step> recordingFromJson(const QJsonObject& object) {
