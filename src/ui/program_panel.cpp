@@ -1,8 +1,11 @@
 #include "ui/program_panel.h"
 
+#include "ui/theme.h"
+
 #include <QCompleter>
 #include <QFileDialog>
 #include <QGridLayout>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
@@ -30,31 +33,44 @@ void LazyComboBox::showPopup() {
 }
 
 ProgramPanel::ProgramPanel(MacroSession& session, QWidget* parent)
-    : QGroupBox(tr("1. Choose the program (or type a command)"), parent), session_(session),
-      program_(new LazyComboBox),
+    : QGroupBox(tr("1. Program"), parent), session_(session), program_(new LazyComboBox),
       size_(editableBox({"1024x768", "1280x720", "1600x900", "1920x1080"})),
       layout_(editableBox({"auto", "br", "us", "pt", "latam", "es"})) {
     program_->setEditable(true);
     program_->setInsertPolicy(QComboBox::NoInsert);
     program_->setMinimumContentsLength(30);
     program_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    program_->lineEdit()->setPlaceholderText(tr("Search a program or type a command"));
+    layout_->setToolTip(tr("\"auto\" uses the layout you are typing with now"));
     auto* grid = new QGridLayout(this);
-    grid->addWidget(program_, 0, 0, 1, 4);
-    grid->addWidget(new QLabel(tr("Screen size")), 1, 0);
-    grid->addWidget(size_, 1, 1);
-    grid->addWidget(new QLabel(tr("Keyboard")), 1, 2);
-    grid->addWidget(layout_, 1, 3);
-    const auto button = [&](const QString& text, int row, int column, auto action) {
-        auto* widget = new QPushButton(text);
-        connect(widget, &QPushButton::clicked, this, action);
-        grid->addWidget(widget, row, column, 1, 2);
-    };
-    button(tr("Open program"), 2, 0, [this] { open(); });
-    button(tr("Fit window"), 2, 2, [this] { session_.screen().fitWindow(); });
-    button(tr("Browse..."), 3, 0, [this] { browse(); });
-    button(tr("Refresh list"), 3, 2, [this] { reload(); });
+    grid->addWidget(hintLabel(tr("Pick the application the macro will control.")), 0, 0, 1, 4);
+    grid->addWidget(program_, 1, 0, 1, 4);
+    grid->addWidget(new QLabel(tr("Screen size")), 2, 0);
+    grid->addWidget(size_, 2, 1);
+    grid->addWidget(new QLabel(tr("Keyboard")), 2, 2);
+    grid->addWidget(layout_, 2, 3);
+    addButtons(grid);
     connect(program_, &LazyComboBox::aboutToShow, this, &ProgramPanel::fillList);
     reload();
+}
+
+void ProgramPanel::addButtons(QGridLayout* grid) {
+    auto* openButton = new QPushButton(tr("Open program"));
+    setRole(openButton, "primary");
+    connect(openButton, &QPushButton::clicked, this, &ProgramPanel::open);
+    grid->addWidget(openButton, 3, 0, 1, 4);
+    auto* row = new QHBoxLayout;
+    const auto button = [&](const QString& text, const QString& tip, auto action) {
+        auto* widget = new QPushButton(text);
+        widget->setToolTip(tip);
+        connect(widget, &QPushButton::clicked, this, action);
+        row->addWidget(widget);
+    };
+    button(tr("Fit window"), tr("Stretch the program over the isolated screen"),
+           [this] { session_.screen().fitWindow(); });
+    button(tr("Browse..."), tr("Choose an executable file"), [this] { browse(); });
+    button(tr("Refresh list"), tr("Look for installed programs again"), [this] { reload(); });
+    grid->addLayout(row, 4, 0, 1, 4);
 }
 
 void ProgramPanel::reload() {

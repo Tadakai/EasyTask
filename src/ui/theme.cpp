@@ -1,6 +1,7 @@
 #include "ui/theme.h"
 
 #include <QApplication>
+#include <QLabel>
 #include <QPalette>
 #include <QStyle>
 #include <QStyleFactory>
@@ -70,6 +71,13 @@ QPushButton[role="stop"] {
 }
 QPushButton[role="stop"]:hover { background: #dc2626; }
 QPushButton[role="danger"] { color: #f87171; }
+QPushButton[role="danger"]:disabled { color: #6b7282; }
+QCheckBox::indicator {
+    width: 14px; height: 14px; border: 1px solid #6b7282; border-radius: 4px;
+    background: #0f1116;
+}
+QCheckBox::indicator:hover { border-color: #9aa3b5; }
+QCheckBox::indicator:checked { background: #3b82f6; border-color: #93c5fd; }
 QListWidget {
     border: 1px solid #2a2f3c; border-radius: 8px; padding: 4px; outline: none;
 }
@@ -90,6 +98,13 @@ void applyDarkTheme(QApplication& application) {
     application.setStyle(QStyleFactory::create("Fusion"));
     application.setPalette(darkPalette());
     application.setStyleSheet(QString::fromLatin1(styleSheet));
+}
+
+QLabel* hintLabel(const QString& text) {
+    auto* label = new QLabel(text);
+    label->setWordWrap(true);
+    label->setProperty("role", "hint");
+    return label;
 }
 
 void setRole(QWidget* widget, const QString& role) {

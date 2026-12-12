@@ -1,46 +1,105 @@
 #include "ui/steps_panel.h"
 
-#include <QGridLayout>
+#include "ui/theme.h"
+
+#include <QHBoxLayout>
+#include <QLabel>
 #include <QListWidget>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QStackedWidget>
+#include <QVBoxLayout>
 
 namespace easytask {
 
 StepsPanel::StepsPanel(MacroSession& session, QWidget* parent)
-    : QGroupBox(tr("Macro steps (run from top to bottom)"), parent), session_(session),
-      list_(new QListWidget) {
-    auto* layout = new QGridLayout(this);
-    list_->setMinimumWidth(440);
-    layout->addWidget(list_, 0, 0, 1, 4);
-    const auto button = [&](const QString& text, int row, int column, auto action) {
-        auto* widget = new QPushButton(text);
-        widget->setObjectName(text);
-        connect(widget, &QPushButton::clicked, this, action);
-        layout->addWidget(widget, row, column);
-    };
-    button(tr("Add click"), 1, 0, [this] { add(ClickStep{}); });
-    button(tr("Add auto click"), 1, 1, [this] { add(AutoClickStep{}); });
-    button(tr("Add wait"), 1, 2, [this] { add(WaitStep{}); });
-    button(tr("Add key"), 1, 3, [this] { add(KeyStep{}); });
-    button(tr("Edit"), 2, 0, [this] { edit(); });
-    button(tr("Delete"), 2, 1, [this] {
-        if (const auto row = selectedRow(); row && !session_.busy()) {
-            session_.removeStep(*row);
-        }
-    });
-    const auto move = [this](int offset) {
-        if (const auto row = selectedRow(); row && !session_.busy()) {
-            session_.moveStep(*row, offset);
-        }
-    };
-    button(tr("Move up"), 2, 2, [move] { move(-1); });
-    button(tr("Move down"), 2, 3, [move] { move(1); });
-    button(tr("Clear all"), 3, 0, [this] { clear(); });
+    : QGroupBox(tr("Macro steps"), parent), session_(session), list_(new QListWidget),
+      pages_(new QStackedWidget) {
+    auto* layout = new QVBoxLayout(this);
+    layout->addWidget(hintLabel(tr("Steps run from top to bottom. Double-click one to edit it.")));
+    auto* empty = hintLabel(tr("No steps yet.\n\nRecord your actions with step 2, or add them "
+                               "one by one with the buttons below."));
+    empty->setAlignment(Qt::AlignCenter);
+    list_->setAlternatingRowColors(true);
+    pages_->setMinimumWidth(440);
+    pages_->addWidget(empty);
+    pages_->addWidget(list_);
+    layout->addWidget(pages_, 1);
+    layout->addLayout(buildAddRow());
+    layout->addLayout(buildManageRow());
     connect(list_, &QListWidget::itemDoubleClicked, this, [this] { edit(); });
+    connect(list_, &QListWidget::currentRowChanged, this, [this] { updateButtons(); });
+    connect(&session_, &MacroSession::stateChanged, this, [this] { updateButtons(); });
     connect(&session_, &MacroSession::stepsChanged, this, &StepsPanel::refresh);
     connect(&session_, &MacroSession::stepStarted, list_,
             [this](int row) { list_->setCurrentRow(row); });
+    updateButtons();
+}
+
+QPushButton* StepsPanel::makeButton(const QString& name, const QString& text, QHBoxLayout* row) {
+    auto* button = new QPushButton(text);
+    button->setObjectName(name);
+    row->addWidget(button);
+    return button;
+}
+
+QHBoxLayout* StepsPanel::buildAddRow() {
+    auto* row = new QHBoxLayout;
+    row->addWidget(new QLabel(tr("Add step:")));
+    const auto button = [&](const QString& name, const QString& text, const Step& step) {
+        auto* widget = makeButton(name, text, row);
+        connect(widget, &QPushButton::clicked, this, [this, step] { add(step); });
+        addButtons_.push_back(widget);
+    };
+    button("Add click", tr("Click"), ClickStep{});
+    button("Add auto click", tr("Auto click"), AutoClickStep{});
+    button("Add wait", tr("Wait"), WaitStep{});
+    button("Add key", tr("Key"), KeyStep{});
+    row->addStretch();
+    return row;
+}
+
+QHBoxLayout* StepsPanel::buildManageRow() {
+    auto* row = new QHBoxLayout;
+    edit_ = makeButton("Edit", tr("Edit"), row);
+    delete_ = makeButton("Delete", tr("Delete"), row);
+    up_ = makeButton("Move up", tr("Move up"), row);
+    down_ = makeButton("Move down", tr("Move down"), row);
+    row->addStretch();
+    clear_ = makeButton("Clear all", tr("Clear all"), row);
+    setRole(clear_, "danger");
+    connect(edit_, &QPushButton::clicked, this, [this] { edit(); });
+    connect(delete_, &QPushButton::clicked, this, [this] {
+        if (const auto selected = selectedRow(); selected && !session_.busy()) {
+            session_.removeStep(*selected);
+        }
+    });
+    connect(up_, &QPushButton::clicked, this, [this] { move(-1); });
+    connect(down_, &QPushButton::clicked, this, [this] { move(1); });
+    connect(clear_, &QPushButton::clicked, this, [this] { clear(); });
+    return row;
+}
+
+void StepsPanel::move(int offset) {
+    if (const auto row = selectedRow(); row && !session_.busy()) {
+        session_.moveStep(*row, offset);
+    }
+}
+
+void StepsPanel::updateButtons() {
+    const bool idle = !session_.recording() && !session_.playing();
+    const auto row = selectedRow();
+    const bool selected = idle && row.has_value();
+    const bool editable = selected && !std::holds_alternative<RecordingStep>(
+                                          session_.steps().at(static_cast<std::size_t>(*row)));
+    for (QPushButton* button : addButtons_) {
+        button->setEnabled(idle);
+    }
+    edit_->setEnabled(editable);
+    delete_->setEnabled(selected);
+    up_->setEnabled(selected && *row > 0);
+    down_->setEnabled(selected && *row + 1 < list_->count());
+    clear_->setEnabled(idle && list_->count() > 0);
 }
 
 std::optional<int> StepsPanel::selectedRow() const {
@@ -55,6 +114,8 @@ void StepsPanel::refresh(int selectedRow) {
         list_->addItem(QStringLiteral("%1. %2").arg(number++).arg(describe(step)));
     }
     list_->setCurrentRow(selectedRow);
+    pages_->setCurrentIndex(list_->count() > 0 ? 1 : 0);
+    updateButtons();
 }
 
 void StepsPanel::openEditor(const Step& step, const std::function<void(const Step&)>& save) {

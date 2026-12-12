@@ -6,6 +6,8 @@
 #include <QComboBox>
 #include <QGroupBox>
 
+class QGridLayout;
+
 namespace easytask {
 
 /// A combo box that refreshes its entries right before showing them.
@@ -31,6 +33,7 @@ public:
     void showSettings();
 
 private:
+    void addButtons(QGridLayout* grid);
     void reload();
     void fillList();
     void open();

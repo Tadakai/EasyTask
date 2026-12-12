@@ -8,6 +8,9 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMessageBox>
+#include <QScrollArea>
+#include <QScrollBar>
+#include <QStatusBar>
 #include <QTimer>
 
 namespace easytask {
@@ -44,24 +47,37 @@ MainWindow::~MainWindow() {
 void MainWindow::buildLayout() {
     auto* central = new QWidget;
     auto* row = new QHBoxLayout(central);
-    auto* left = new QVBoxLayout;
+    row->addWidget(buildSidebar());
+    row->addWidget(new StepsPanel(session_), 1);
+    setCentralWidget(central);
+    status_ = new QLabel(tr("Start with step 1: choose a program."));
+    statusBar()->addWidget(status_, 1);
+    connect(floating_, &QCheckBox::toggled, this, &MainWindow::showFloatingClock);
+    resize(1120, 820);
+}
+
+/// The numbered cards; they scroll on screens too short to hold them.
+QWidget* MainWindow::buildSidebar() {
+    auto* content = new QWidget;
+    auto* column = new QVBoxLayout(content);
+    column->setContentsMargins(0, 0, 0, 0);
     program_ = new ProgramPanel(session_);
     control_ = new ControlPanel(session_);
     clock_ = new ClockView;
-    floating_ = new QCheckBox(tr("Clock in a separate window"));
+    floating_ = new QCheckBox(tr("Show the clocks in a separate window"));
     floating_->setObjectName("floatingClock");
-    status_ = new QLabel(tr("Start with step 1."));
-    status_->setWordWrap(true);
-    left->addWidget(program_);
-    left->addWidget(control_);
-    left->addWidget(clock_);
-    left->addWidget(floating_);
-    left->addWidget(status_);
-    left->addStretch();
-    row->addLayout(left);
-    row->addWidget(new StepsPanel(session_), 1);
-    setCentralWidget(central);
-    connect(floating_, &QCheckBox::toggled, this, &MainWindow::showFloatingClock);
+    column->addWidget(program_);
+    column->addWidget(control_);
+    column->addWidget(clock_);
+    column->addWidget(floating_);
+    column->addStretch();
+    auto* scroll = new QScrollArea;
+    scroll->setWidget(content);
+    scroll->setWidgetResizable(true);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    const int scrollBarWidth = scroll->verticalScrollBar()->sizeHint().width();
+    scroll->setFixedWidth(content->sizeHint().width() + scrollBarWidth);
+    return scroll;
 }
 
 void MainWindow::showSettings() {
@@ -101,8 +117,10 @@ void MainWindow::updateClocks() {
     const Stopwatch& recording = session_.recordingClock();
     const Stopwatch& playback = session_.playbackClock();
     clock_->setTimes(recording.elapsed(), playback.elapsed());
+    clock_->setActive(recording.running(), playback.running());
     if (floatingClock_) {
         floatingClock_->setTimes(recording.elapsed(), playback.elapsed());
+        floatingClock_->setActive(recording.running(), playback.running());
     }
     if (!session_.screen().isOpen()) {
         return;

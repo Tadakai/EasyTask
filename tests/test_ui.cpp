@@ -50,6 +50,17 @@ private slots:
         QVERIFY(QApplication::palette().color(QPalette::WindowText).lightness() > 192);
     }
 
+    void enablesOnlyTheButtonsThatApply() {
+        auto* deleteButton = window_->findChild<QPushButton*>("Delete");
+        auto* up = window_->findChild<QPushButton*>("Move up");
+        QVERIFY(!deleteButton->isEnabled());
+        session().insertStep(WaitStep{1}, std::nullopt);
+        QVERIFY(deleteButton->isEnabled());
+        QVERIFY(!up->isEnabled());
+        session().clearSteps();
+        QVERIFY(!deleteButton->isEnabled());
+    }
+
     void addsAStepThroughTheEditor() {
         window_->findChild<QPushButton*>("Add wait")->click();
         auto* editor = window_->findChild<StepEditor*>();

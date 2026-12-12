@@ -1,5 +1,7 @@
 #include "ui/step_editor.h"
 
+#include "ui/theme.h"
+
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
@@ -62,6 +64,7 @@ StepEditor::StepEditor(const Step& step, IsolatedScreen& screen, QWidget* parent
         step);
     notice_->setWordWrap(true);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel);
+    setRole(buttons->button(QDialogButtonBox::Save), "primary");
     connect(buttons, &QDialogButtonBox::accepted, this, &StepEditor::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &StepEditor::reject);
     auto* layout = new QVBoxLayout(this);

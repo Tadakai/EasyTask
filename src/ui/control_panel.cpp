@@ -1,5 +1,7 @@
 #include "ui/control_panel.h"
 
+#include "ui/theme.h"
+
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDoubleSpinBox>
@@ -41,13 +43,16 @@ ControlPanel::ControlPanel(MacroSession& session, QWidget* parent)
 }
 
 void ControlPanel::buildRecording(QVBoxLayout* layout) {
-    auto* group = new QGroupBox(tr("2. Record or add steps"));
+    auto* group = new QGroupBox(tr("2. Record"));
     auto* grid = new QGridLayout(group);
-    grid->addWidget(record_, 0, 0, 1, 2);
+    grid->addWidget(hintLabel(tr("Record what you do on the isolated screen, or add steps by "
+                                 "hand in the list.")),
+                    0, 0, 1, 2);
+    grid->addWidget(record_, 1, 0, 1, 2);
     auto* save = new QPushButton(tr("Save macro"));
     auto* load = new QPushButton(tr("Open macro"));
-    grid->addWidget(save, 1, 0);
-    grid->addWidget(load, 1, 1);
+    grid->addWidget(save, 2, 0);
+    grid->addWidget(load, 2, 1);
     connect(record_, &QPushButton::clicked, this, [this] { session_.toggleRecording(); });
     connect(save, &QPushButton::clicked, this, [this] {
         const QString path =
@@ -69,7 +74,7 @@ void ControlPanel::buildRecording(QVBoxLayout* layout) {
 }
 
 void ControlPanel::buildPlayback(QVBoxLayout* layout) {
-    auto* group = new QGroupBox(tr("3. Run the macro"));
+    auto* group = new QGroupBox(tr("3. Run"));
     auto* grid = new QGridLayout(group);
     repeats_->setRange(1, 1000000);
     pause_->setRange(0, 100000);
@@ -81,7 +86,10 @@ void ControlPanel::buildPlayback(QVBoxLayout* layout) {
     grid->addWidget(play_, 2, 0, 1, 3);
     connect(play_, &QPushButton::clicked, this, [this] { session_.togglePlayback(); });
     connect(repeats_, &QSpinBox::valueChanged, this, [this] { readOptions(); });
-    connect(forever_, &QCheckBox::toggled, this, [this] { readOptions(); });
+    connect(forever_, &QCheckBox::toggled, this, [this](bool endless) {
+        repeats_->setEnabled(!endless);
+        readOptions();
+    });
     connect(pause_, &QDoubleSpinBox::valueChanged, this, [this] { readOptions(); });
     layout->addWidget(group);
 }
@@ -126,6 +134,7 @@ void ControlPanel::showSettings() {
     const QSignalBlocker blockPause(pause_);
     repeats_->setValue(s.repeats);
     forever_->setChecked(s.repeatForever);
+    repeats_->setEnabled(!s.repeatForever);
     pause_->setValue(s.pauseSeconds);
     recordKey_->setCurrentText(s.recordKey);
     playKey_->setCurrentText(s.playKey);
@@ -134,10 +143,14 @@ void ControlPanel::showSettings() {
 
 void ControlPanel::refreshButtons() {
     const Settings& s = session_.settings();
-    record_->setText(
-        (session_.recording() ? tr("Stop recording (%1)") : tr("Record (%1)")).arg(s.recordKey));
-    play_->setText(
-        (session_.playing() ? tr("Stop macro (%1)") : tr("Run macro (%1)")).arg(s.playKey));
+    const bool recording = session_.recording();
+    const bool playing = session_.playing();
+    record_->setText((recording ? tr("Stop recording (%1)") : tr("Record (%1)")).arg(s.recordKey));
+    play_->setText((playing ? tr("Stop macro (%1)") : tr("Run macro (%1)")).arg(s.playKey));
+    setRole(record_, recording ? "stop" : "primary");
+    setRole(play_, playing ? "stop" : "primary");
+    record_->setEnabled(!playing);
+    play_->setEnabled(!recording);
 }
 
 } // namespace easytask
