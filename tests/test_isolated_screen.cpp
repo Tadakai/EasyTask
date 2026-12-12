@@ -47,6 +47,8 @@ private slots:
 
     void cleanup() { screen_.reset(); }
 
+    void remembersItsSize() { QCOMPARE(screen_->size(), QSize(640, 480)); }
+
     void capturesWhatIsPlayed() {
         playAndWait({ClickStep{MouseButton::Left, 100, 50, 2}, KeyStep{"a", 1}});
         QCOMPARE(captured(EventType::ButtonPress), 2);

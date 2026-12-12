@@ -126,14 +126,32 @@ void ProgramPanel::open() {
                              QMessageBox::Ok | QMessageBox::Cancel) != QMessageBox::Ok) {
         return;
     }
+    const QSize screenSize(match.captured(1).toInt(), match.captured(2).toInt());
+    if (!restartIfResized(screenSize)) {
+        return;
+    }
     Settings& settings = session_.settings();
     settings.program = text;
-    settings.screenSize = {match.captured(1).toInt(), match.captured(2).toInt()};
+    settings.screenSize = screenSize;
     settings.layout = layout_->currentText().trimmed();
     session_.persist();
     session_.openProgram(chosen(text));
     QTimer::singleShot(3000, this, [this] { session_.screen().fitWindow(); });
     QTimer::singleShot(6000, this, [this] { checkWindow(); });
+}
+
+bool ProgramPanel::restartIfResized(const QSize& size) {
+    IsolatedScreen& screen = session_.screen();
+    if (!screen.isOpen() || screen.size() == size) {
+        return true;
+    }
+    if (QMessageBox::question(this, tr("Screen size"),
+                              tr("A new size restarts the isolated screen and closes the "
+                                 "programs on it. Continue?")) != QMessageBox::Yes) {
+        return false;
+    }
+    screen.close();
+    return true;
 }
 
 void ProgramPanel::checkWindow() {

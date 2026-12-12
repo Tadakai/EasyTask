@@ -36,6 +36,8 @@ private:
     void open();
     void browse();
     void checkWindow();
+    /// Closes a screen of another size after asking; false cancels the opening.
+    bool restartIfResized(const QSize& size);
     Program chosen(const QString& text) const;
 
     MacroSession& session_;

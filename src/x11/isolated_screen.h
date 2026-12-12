@@ -24,6 +24,8 @@ public:
     std::optional<QString> open(const QSize& size);
     void close();
     bool isOpen() const;
+    /// Size requested when the screen was opened.
+    QSize size() const { return size_; }
     ScreenPlayer& player() { return player_; }
 
     bool setKeyboard(const KeyboardLayout& keyboard);
@@ -52,6 +54,7 @@ private:
 
     QString windowTitle_;
     QByteArray display_;
+    QSize size_;
     std::unique_ptr<QProcess> server_;
     std::unique_ptr<Connection> control_;
     std::unique_ptr<InputRecorder> recorder_;

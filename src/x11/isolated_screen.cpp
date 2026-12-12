@@ -68,6 +68,7 @@ std::optional<QString> IsolatedScreen::open(const QSize& size) {
         close();
         return error;
     }
+    size_ = size;
     connect(server_.get(), &QProcess::finished, this, [this] {
         player_.stop();
         emit closed();
