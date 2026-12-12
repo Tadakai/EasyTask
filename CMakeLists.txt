@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 3.22)
+project(EasyTask VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_AUTOMOC ON)
+
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Test)
+
+add_compile_options(-Wall -Wextra -Wpedantic -Werror)
+
+add_library(easytask_core STATIC
+    src/core/step.cpp
+)
+target_include_directories(easytask_core PUBLIC src)
+target_link_libraries(easytask_core PUBLIC Qt6::Core)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
