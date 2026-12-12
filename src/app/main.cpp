@@ -21,7 +21,8 @@ std::array<int, 2> signalPipe{-1, -1};
 void onSignal(int) {
     const char byte = 1;
     // Only async-signal-safe calls are allowed here.
-    static_cast<void>(::write(signalPipe[1], &byte, 1));
+    // A full pipe already has a pending wake-up, so a failed write can be ignored.
+    [[maybe_unused]] const auto written = ::write(signalPipe[1], &byte, 1);
 }
 
 /// Makes Ctrl+C and kill close the window, so the isolated screen is stopped too.
