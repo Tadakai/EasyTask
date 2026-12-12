@@ -7,7 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core Test)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Widgets Test)
 find_package(X11 REQUIRED)
 
 add_compile_options(-Wall -Wextra -Wpedantic -Werror)
@@ -48,6 +48,22 @@ target_include_directories(easytask_x11 PUBLIC src)
 target_link_libraries(easytask_x11
     PUBLIC easytask_core easytask_system
     PRIVATE X11::X11 X11::Xtst)
+
+add_library(easytask_ui STATIC
+    src/ui/clock_view.cpp
+    src/ui/control_panel.cpp
+    src/ui/macro_session.cpp
+    src/ui/main_window.cpp
+    src/ui/program_panel.cpp
+    src/ui/step_editor.cpp
+    src/ui/steps_panel.cpp
+)
+target_include_directories(easytask_ui PUBLIC src)
+target_link_libraries(easytask_ui PUBLIC easytask_x11 Qt6::Widgets)
+
+add_executable(easytask src/app/main.cpp)
+target_link_libraries(easytask PRIVATE easytask_ui)
+install(TARGETS easytask RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
