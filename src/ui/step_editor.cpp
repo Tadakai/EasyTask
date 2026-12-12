@@ -83,6 +83,7 @@ void StepEditor::addPointFields(int x, int y) {
     form_->addRow(tr("Position X"), x_);
     form_->addRow(tr("Position Y"), y_);
     auto* pick = new QPushButton(tr("Pick on the isolated screen"));
+    pick->setObjectName("pick");
     connect(pick, &QPushButton::clicked, this, &StepEditor::startPick);
     form_->addRow(pick);
 }

@@ -73,6 +73,13 @@ private slots:
         QCOMPARE(session().settings().recordKey, QStringLiteral("F8"));
     }
 
+    void closingTheWindowWhilePickingIsSafe() {
+        openScreen();
+        window_->findChild<QPushButton*>("Add click")->click();
+        window_->findChild<QPushButton*>("pick")->click();
+        window_.reset();
+    }
+
     void recordsWithTheHotkey() {
         openScreen();
         auto& player = session().screen().player();

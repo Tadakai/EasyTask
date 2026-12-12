@@ -37,6 +37,8 @@ MainWindow::MainWindow(const QString& configPath, const QString& screenTitle)
 MainWindow::~MainWindow() {
     session_.disconnect();
     session_.screen().player().disconnect();
+    // The panels use the session, so they must go before the members are destroyed.
+    delete takeCentralWidget();
 }
 
 void MainWindow::buildLayout() {
