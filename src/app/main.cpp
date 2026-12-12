@@ -2,6 +2,7 @@
 #include "system/keyboard_detect.h"
 #include "system/program_catalog.h"
 #include "ui/main_window.h"
+#include "ui/theme.h"
 
 #include <QApplication>
 #include <QSocketNotifier>
@@ -74,6 +75,7 @@ int main(int argc, char** argv) {
     }
     QApplication application(argc, argv);
     QCoreApplication::setApplicationName("EasyTask");
+    applyDarkTheme(application);
     const QString config =
         QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) + "/session.json";
     MainWindow window(config, QStringLiteral("EasyTask isolated screen [%1]").arg(::getpid()));

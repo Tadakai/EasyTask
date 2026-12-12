@@ -1,6 +1,7 @@
 #include "ui/main_window.h"
 #include "ui/program_panel.h"
 #include "ui/step_editor.h"
+#include "ui/theme.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -42,6 +43,12 @@ private slots:
     }
 
     void cleanup() { window_.reset(); }
+
+    void usesADarkTheme() {
+        applyDarkTheme(*qApp);
+        QVERIFY(QApplication::palette().color(QPalette::Window).lightness() < 64);
+        QVERIFY(QApplication::palette().color(QPalette::WindowText).lightness() > 192);
+    }
 
     void addsAStepThroughTheEditor() {
         window_->findChild<QPushButton*>("Add wait")->click();

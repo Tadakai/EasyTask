@@ -57,6 +57,7 @@ add_library(easytask_ui STATIC
     src/ui/program_panel.cpp
     src/ui/step_editor.cpp
     src/ui/steps_panel.cpp
+    src/ui/theme.cpp
 )
 target_include_directories(easytask_ui PUBLIC src)
 target_link_libraries(easytask_ui PUBLIC easytask_x11 Qt6::Widgets)
