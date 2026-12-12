@@ -22,9 +22,11 @@ target_link_libraries(easytask_core PUBLIC Qt6::Core)
 
 add_library(easytask_system STATIC
     src/system/command.cpp
+    src/system/desktop_entry.cpp
     src/system/environment.cpp
     src/system/keyboard_detect.cpp
     src/system/keyboard_parsers.cpp
+    src/system/program_catalog.cpp
 )
 target_include_directories(easytask_system PUBLIC src)
 target_link_libraries(easytask_system PUBLIC Qt6::Core)
