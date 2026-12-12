@@ -2,6 +2,7 @@
 
 #include "x11/connection.h"
 
+#include <QElapsedTimer>
 #include <QString>
 
 #include <memory>
@@ -21,6 +22,7 @@ private:
     QString shown_;
     std::unique_ptr<Connection> connection_;
     unsigned long window_ = 0;
+    QElapsedTimer sinceSearch_;
 };
 
 } // namespace easytask

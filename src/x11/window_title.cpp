@@ -61,6 +61,11 @@ void WindowTitle::show(const QString& suffix) {
     Display* display = connection_->get();
     XWindowAttributes attributes{};
     if (window_ == 0 || XGetWindowAttributes(display, window_, &attributes) == 0) {
+        // Walking the window tree is costly, so a missing window is retried once a second.
+        if (sinceSearch_.isValid() && sinceSearch_.elapsed() < 1000) {
+            return;
+        }
+        sinceSearch_.start();
         window_ = findWindow(display, DefaultRootWindow(display), marker_, 3);
     }
     if (window_ != 0) {
