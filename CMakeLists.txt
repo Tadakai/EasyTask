@@ -20,6 +20,15 @@ add_library(easytask_core STATIC
 target_include_directories(easytask_core PUBLIC src)
 target_link_libraries(easytask_core PUBLIC Qt6::Core)
 
+add_library(easytask_system STATIC
+    src/system/command.cpp
+    src/system/environment.cpp
+    src/system/keyboard_detect.cpp
+    src/system/keyboard_parsers.cpp
+)
+target_include_directories(easytask_system PUBLIC src)
+target_link_libraries(easytask_system PUBLIC Qt6::Core)
+
 include(CTest)
 if(BUILD_TESTING)
     add_subdirectory(tests)
