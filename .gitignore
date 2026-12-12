@@ -1,0 +1,42 @@
+# Build output
+build/
+build-*/
+*.o
+*.a
+*.so
+
+# CMake and Qt generated files
+CMakeCache.txt
+CMakeFiles/
+CMakeUserPresets.json
+compile_commands.json
+*_autogen/
+
+# Test and coverage reports
+Testing/
+coverage/
+*.gcda
+*.gcno
+
+# Caches and logs
+.cache/
+*.log
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.swp
+*~
+*.user
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Secrets and environment
+.env
+*.pem
+*.key
+
+# Temporary files
+*.tmp

@@ -1,0 +1,12 @@
+Checks: >
+  bugprone-*,
+  performance-*,
+  modernize-*,
+  readability-function-size,
+  -bugprone-easily-swappable-parameters,
+  -modernize-use-trailing-return-type,
+  -modernize-use-nodiscard
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*/src/.*'
+CheckOptions:
+  readability-function-size.LineThreshold: 40
