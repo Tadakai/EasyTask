@@ -1,6 +1,10 @@
 #include "x11/input_recorder.h"
 
 #include <poll.h>
+#include <sys/eventfd.h>
+#include <unistd.h>
+
+#include <array>
 
 #include <optional>
 
@@ -81,17 +85,32 @@ InputRecorder::~InputRecorder() {
     }
 }
 
+void InputRecorder::processUntilStopped(const std::stop_token& stop) {
+    const int wake = eventfd(0, EFD_CLOEXEC);
+    {
+        const std::stop_callback onStop(stop, [wake] { eventfd_write(wake, 1); });
+        std::array<pollfd, 2> sources{
+            {{ConnectionNumber(data_.get()), POLLIN, 0}, {wake, POLLIN, 0}}};
+        // Without the wake descriptor the stop request has to be polled.
+        const int timeoutMs = wake < 0 ? 20 : -1;
+        XRecordProcessReplies(data_.get());
+        while (!stop.stop_requested() && data_.usable()) {
+            poll(sources.data(), sources.size(), timeoutMs);
+            XRecordProcessReplies(data_.get());
+        }
+    }
+    if (wake >= 0) {
+        close(wake);
+    }
+}
+
 void InputRecorder::run(const std::stop_token& stop) {
     auto* closure = reinterpret_cast<XPointer>(&callback_); // NOLINT
     if (XRecordEnableContextAsync(data_.get(), context_, deliver, closure) == 0) {
         qWarning("X11: input recording could not be enabled");
         return;
     }
-    pollfd descriptor{ConnectionNumber(data_.get()), POLLIN, 0};
-    while (!stop.stop_requested() && data_.usable()) {
-        poll(&descriptor, 1, 20);
-        XRecordProcessReplies(data_.get());
-    }
+    processUntilStopped(stop);
     if (control_.usable() && data_.usable()) {
         XRecordDisableContext(control_.get(), context_);
         XSync(control_.get(), 0);

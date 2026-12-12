@@ -31,6 +31,7 @@ public:
 
 private:
     void run(const std::stop_token& stop);
+    void processUntilStopped(const std::stop_token& stop);
 
     Connection control_;
     Connection data_;
