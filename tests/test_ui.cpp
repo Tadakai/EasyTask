@@ -2,6 +2,7 @@
 #include "ui/program_panel.h"
 #include "ui/step_editor.h"
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QListWidget>
 #include <QPushButton>
@@ -71,6 +72,18 @@ private slots:
         emit recordKey->activated(recordKey->currentIndex());
         QCOMPARE(program->currentText(), QStringLiteral("typed command"));
         QCOMPARE(session().settings().recordKey, QStringLiteral("F8"));
+    }
+
+    void closingTheFloatingClockUnchecksIt() {
+        auto* checkBox = window_->findChild<QCheckBox*>("floatingClock");
+        checkBox->setChecked(true);
+        const auto windows = QApplication::topLevelWidgets();
+        const auto clock = std::find_if(windows.begin(), windows.end(), [](QWidget* widget) {
+            return widget->windowTitle() == "EasyTask clock";
+        });
+        QVERIFY(clock != windows.end());
+        (*clock)->close();
+        QTRY_VERIFY(!checkBox->isChecked());
     }
 
     void closingTheWindowWhilePickingIsSafe() {

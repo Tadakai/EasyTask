@@ -2,6 +2,7 @@
 
 #include "core/stopwatch.h"
 
+#include <QCloseEvent>
 #include <QFontDatabase>
 #include <QGridLayout>
 #include <QLabel>
@@ -23,6 +24,11 @@ ClockView::ClockView(QWidget* parent)
     grid->addWidget(recording_, 1, 0);
     grid->addWidget(playback_, 1, 1);
     setTimes(0, 0);
+}
+
+void ClockView::closeEvent(QCloseEvent* event) {
+    emit closed();
+    QWidget::closeEvent(event);
 }
 
 void ClockView::setTimes(double recordingSeconds, double playbackSeconds) {

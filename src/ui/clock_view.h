@@ -15,6 +15,12 @@ public:
 
     void setTimes(double recordingSeconds, double playbackSeconds);
 
+signals:
+    void closed();
+
+protected:
+    void closeEvent(QCloseEvent* event) override;
+
 private:
     QLabel* recording_ = nullptr;
     QLabel* playback_ = nullptr;

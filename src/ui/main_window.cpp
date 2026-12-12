@@ -49,6 +49,7 @@ void MainWindow::buildLayout() {
     control_ = new ControlPanel(session_);
     clock_ = new ClockView;
     floating_ = new QCheckBox(tr("Clock in a separate window"));
+    floating_->setObjectName("floatingClock");
     status_ = new QLabel(tr("Start with step 1."));
     status_->setWordWrap(true);
     left->addWidget(program_);
@@ -88,6 +89,10 @@ void MainWindow::showFloatingClock(bool visible) {
         floatingClock_->setWindowTitle(tr("EasyTask clock"));
         // Not every compositor honors this hint.
         floatingClock_->setWindowFlag(Qt::WindowStaysOnTopHint);
+        // Queued: unchecking destroys the clock, which must not happen while it closes.
+        connect(
+            floatingClock_.get(), &ClockView::closed, this,
+            [this] { floating_->setChecked(false); }, Qt::QueuedConnection);
         floatingClock_->show();
     }
 }
