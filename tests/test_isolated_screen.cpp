@@ -1,9 +1,10 @@
 #include "x11/isolated_screen.h"
+#include "x11/window_title.h"
 
 #include <QStandardPaths>
 #include <QtTest>
 
-#include <signal.h>
+#include <unistd.h>
 
 using namespace easytask;
 
@@ -84,13 +85,27 @@ private slots:
         QVERIFY(output.readAll().endsWith("easytask-no-wayland\n"));
     }
 
+    void showsTextInTheWindowTitle() {
+        if (QStandardPaths::findExecutable("xwininfo").isEmpty()) {
+            QSKIP("needs xwininfo");
+        }
+        WindowTitle title("EasyTask test screen");
+        title.show("running");
+        QProcess tree;
+        tree.start("xwininfo", {"-root", "-tree"});
+        QVERIFY(tree.waitForFinished());
+        QVERIFY(tree.readAllStandardOutput().contains("EasyTask test screen running"));
+    }
+
     void survivesTheServerDying() {
         QSignalSpy closed(screen_.get(), &IsolatedScreen::closed);
         QVERIFY(screen_->play({WaitStep{30}}, {0, 1}) == std::nullopt);
-        QProcess::execute("pkill", {"-KILL", "-f", "EasyTask test screen"});
+        QProcess::execute("pkill", {"-KILL", "-P", QString::number(::getpid()), "-x", "Xephyr"});
         QVERIFY(closed.wait(5000));
         QVERIFY(!screen_->isOpen());
         QVERIFY(screen_->keyCode("a") >= 0);
+        QVERIFY(!screen_->open({640, 480}));
+        QVERIFY(screen_->isOpen());
     }
 };
 
