@@ -39,6 +39,7 @@ void markLost(Display*, void* lost) {
 
 Connection::Connection(const QByteArray& name) {
     static const bool handlersInstalled = [] {
+        XInitThreads(); // needed before any other call on libX11 older than 1.8
         XSetErrorHandler(logProtocolError);
         XSetIOErrorHandler(ignoreIOError);
         return true;
