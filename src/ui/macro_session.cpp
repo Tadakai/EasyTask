@@ -197,9 +197,11 @@ void MacroSession::restore() {
         const QString backup = configPath_ + ".bak";
         QFile::remove(backup);
         const bool copied = QFile::copy(configPath_, backup);
+        keepConfig_ = !copied;
         emit failed(tr("Part of the previous session could not be read. %1")
                         .arg(copied ? tr("A copy was kept at %1").arg(backup)
-                                    : tr("It could not be backed up.")));
+                                    : tr("It could not be backed up, so it will not be "
+                                         "overwritten.")));
     }
     if (result.macro) {
         macro_ = std::move(*result.macro);
@@ -209,7 +211,9 @@ void MacroSession::restore() {
 }
 
 void MacroSession::persist() {
-    saveAs(configPath_);
+    if (!keepConfig_) {
+        saveAs(configPath_);
+    }
 }
 
 void MacroSession::saveAs(const QString& path) {

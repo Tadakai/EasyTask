@@ -71,6 +71,7 @@ private:
     RecordingStep pending_;
     std::chrono::steady_clock::time_point lastHotkey_;
     bool editing_ = false;
+    bool keepConfig_ = false; ///< The old file is unreadable and has no backup.
 };
 
 } // namespace easytask

@@ -54,6 +54,21 @@ private slots:
         QVERIFY(!session().busy());
     }
 
+    void keepsAnUnreadableSessionWithoutABackup() {
+        const QString path = directory_.filePath("broken.json");
+        QFile broken(path);
+        QVERIFY(broken.open(QIODevice::WriteOnly));
+        broken.write("{broken");
+        broken.close();
+        // A directory with content where the backup goes makes the copy fail.
+        QVERIFY(QDir().mkpath(path + ".bak/occupied"));
+        MacroSession session(path, "EasyTask ui test");
+        session.restore();
+        session.persist();
+        QVERIFY(broken.open(QIODevice::ReadOnly));
+        QCOMPARE(broken.readAll(), QByteArray("{broken"));
+    }
+
     void editsTheListAndRestoresIt() {
         session().insertStep(WaitStep{1}, std::nullopt);
         session().insertStep(ClickStep{}, std::nullopt);
