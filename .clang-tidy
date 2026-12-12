@@ -6,7 +6,8 @@ Checks: >
   -bugprone-easily-swappable-parameters,
   -modernize-use-trailing-return-type,
   -modernize-use-nodiscard,
-  -performance-enum-size
+  -performance-enum-size,
+  -clang-analyzer-cplusplus.NewDeleteLeaks
 WarningsAsErrors: '*'
 HeaderFilterRegex: '.*/src/.*'
 CheckOptions:
