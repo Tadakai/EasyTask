@@ -8,8 +8,6 @@ own pointer and keyboard, so you can keep using your computer while it runs.
 - Record your actions, or build them by hand: clicks, auto clicks, waits and key presses
 - Repeat a set number of times or until stopped
 - Configurable hotkeys, plus recording and running clocks
-- Keyboard layout detection on Hyprland, Sway, niri, GNOME and KDE, with generic fallbacks
-- Dark interface
 
 ## Requirements
 
@@ -61,7 +59,6 @@ cmake --build build
   released when a run stops.
 - **Hotkeys and picking:** the hotkeys are grabbed on the nested server, and picking a position
   grabs its pointer, so neither reaches the program.
-- **Keyboard:** the active layout is read from the compositor and applied with `setxkbmap`.
 - **Storage:** macros are versioned JSON files. The last session is kept in
   `~/.config/EasyTask/session.json`.
 
