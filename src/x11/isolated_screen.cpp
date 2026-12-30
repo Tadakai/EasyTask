@@ -8,7 +8,29 @@
 #include <signal.h> // NOLINT(modernize-deprecated-headers): POSIX kill
 #include <unistd.h>
 
+#include <cstdio>
+
 namespace easytask {
+namespace {
+
+/// The reason Xephyr gave for not starting, without its keymap warnings.
+QString startFailure(QProcess& server) {
+    if (server.error() == QProcess::FailedToStart) {
+        return server.errorString();
+    }
+    server.waitForFinished(500);
+    QStringList lines;
+    const QString log = QString::fromLocal8Bit(server.readAllStandardError());
+    for (const QString& line : log.split('\n', Qt::SkipEmptyParts)) {
+        if (!line.startsWith('>') && !line.contains("xkbcomp") && !line.trimmed().isEmpty()) {
+            lines << line.trimmed();
+        }
+    }
+    return lines.isEmpty() ? QStringLiteral("it reported no reason")
+                           : lines.mid(qMax(0, lines.size() - 3)).join('\n');
+}
+
+} // namespace
 
 IsolatedScreen::IsolatedScreen(QString windowTitle, QObject* parent)
     : QObject(parent), windowTitle_(std::move(windowTitle)) {
@@ -27,7 +49,6 @@ bool IsolatedScreen::isOpen() const {
 std::optional<QString> IsolatedScreen::startServer(const QSize& size) {
     constexpr int startTimeoutMs = 8000;
     server_ = std::make_unique<QProcess>();
-    server_->setProcessChannelMode(QProcess::ForwardedErrorChannel);
     // Xephyr picks a free display number and writes it to standard output.
     server_->start("Xephyr",
                    {"-displayfd", "1", "-screen",
@@ -44,7 +65,7 @@ std::optional<QString> IsolatedScreen::startServer(const QSize& size) {
     bool valid = false;
     const int parsed = number.trimmed().toInt(&valid);
     if (!valid) {
-        return QStringLiteral("Xephyr did not start: %1").arg(server_->errorString());
+        return QStringLiteral("Xephyr did not start: %1").arg(startFailure(*server_));
     }
     display_ = ':' + QByteArray::number(parsed);
     return std::nullopt;
@@ -69,6 +90,11 @@ std::optional<QString> IsolatedScreen::open(const QSize& size) {
         return error;
     }
     size_ = size;
+    const auto forward = [this] {
+        std::fputs(server_->readAllStandardError().constData(), stderr);
+    };
+    connect(server_.get(), &QProcess::readyReadStandardError, this, forward);
+    forward();
     connect(server_.get(), &QProcess::finished, this, [this] {
         player_.stop();
         emit closed();

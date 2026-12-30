@@ -99,6 +99,16 @@ private slots:
         QVERIFY(tree.readAllStandardOutput().contains("EasyTask test screen running"));
     }
 
+    void reportsWhyTheServerDidNotStart() {
+        const QByteArray display = qgetenv("DISPLAY");
+        qputenv("DISPLAY", ":987");
+        IsolatedScreen screen("EasyTask failing screen");
+        const auto error = screen.open({640, 480});
+        qputenv("DISPLAY", display);
+        const QString reason = error.value_or(QString());
+        QVERIFY2(reason.contains("cannot open host display"), qPrintable(reason));
+    }
+
     void survivesTheServerDying() {
         QSignalSpy closed(screen_.get(), &IsolatedScreen::closed);
         QVERIFY(screen_->play({WaitStep{30}}, {0, 1}) == std::nullopt);
