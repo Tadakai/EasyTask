@@ -4,6 +4,7 @@
 
 #include <QElapsedTimer>
 #include <QStandardPaths>
+#include <QThread>
 
 #include <signal.h> // NOLINT(modernize-deprecated-headers): POSIX kill
 #include <unistd.h>
@@ -28,6 +29,20 @@ QString startFailure(QProcess& server) {
     }
     return lines.isEmpty() ? QStringLiteral("it reported no reason")
                            : lines.mid(qMax(0, lines.size() - 3)).join('\n');
+}
+
+/// Waits until no process of the group is left; false after a second.
+bool groupStopped(QProcess& leader, pid_t group) {
+    QElapsedTimer timer;
+    timer.start();
+    while (timer.elapsed() < 1000) {
+        leader.waitForFinished(0); // reaps the first process
+        if (::kill(-group, 0) != 0) {
+            return true;
+        }
+        QThread::msleep(20);
+    }
+    return false;
 }
 
 } // namespace
@@ -97,6 +112,7 @@ std::optional<QString> IsolatedScreen::open(const QSize& size) {
     forward();
     connect(server_.get(), &QProcess::finished, this, [this] {
         player_.stop();
+        stopPrograms();
         emit closed();
     });
     return std::nullopt;
@@ -104,17 +120,7 @@ std::optional<QString> IsolatedScreen::open(const QSize& size) {
 
 void IsolatedScreen::close() {
     player_.stop();
-    for (const auto& program : programs_) {
-        const auto group = static_cast<pid_t>(program->processId());
-        if (group > 0) {
-            ::kill(-group, SIGTERM);
-            if (!program->waitForFinished(1000)) {
-                ::kill(-group, SIGKILL);
-                program->waitForFinished(1000);
-            }
-        }
-    }
-    programs_.clear();
+    stopPrograms();
     recorder_.reset();
     control_.reset();
     if (server_) {
@@ -127,6 +133,17 @@ void IsolatedScreen::close() {
         server_.reset();
     }
     display_.clear();
+}
+
+void IsolatedScreen::stopPrograms() {
+    for (const auto& [process, id] : programs_) {
+        const auto group = static_cast<pid_t>(id);
+        if (group > 0 && ::kill(-group, SIGTERM) == 0 && !groupStopped(*process, group)) {
+            ::kill(-group, SIGKILL);
+            groupStopped(*process, group);
+        }
+    }
+    programs_.clear();
 }
 
 std::optional<QString> IsolatedScreen::play(std::vector<Step> steps,

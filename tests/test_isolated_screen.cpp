@@ -4,6 +4,7 @@
 #include <QStandardPaths>
 #include <QtTest>
 
+#include <signal.h> // NOLINT(modernize-deprecated-headers): POSIX kill
 #include <unistd.h>
 
 using namespace easytask;
@@ -85,6 +86,34 @@ private slots:
         QFile output(file);
         QVERIFY(output.open(QIODevice::ReadOnly));
         QVERIFY(output.readAll().endsWith("easytask-no-wayland\n"));
+    }
+
+    void stopsProgramsLeftByAnExitedLauncher_data() {
+        QTest::addColumn<bool>("serverDies");
+        QTest::newRow("screen closed") << false;
+        QTest::newRow("window closed by the user") << true;
+    }
+
+    void stopsProgramsLeftByAnExitedLauncher() {
+        QFETCH(bool, serverDies);
+        QTemporaryDir directory;
+        QFile output(directory.filePath("pid"));
+        const QString command =
+            QStringLiteral("sh -c \"sleep 30 & echo $! > %1\"").arg(output.fileName());
+        QVERIFY(!screen_->launch(command, {}));
+        QTRY_VERIFY(QFileInfo(output).size() > 0);
+        QVERIFY(output.open(QIODevice::ReadOnly));
+        const pid_t child = output.readAll().trimmed().toInt();
+        QVERIFY(child > 0);
+        if (serverDies) {
+            QSignalSpy closed(screen_.get(), &IsolatedScreen::closed);
+            QProcess::execute("pkill",
+                              {"-KILL", "-P", QString::number(::getpid()), "-x", "Xephyr"});
+            QVERIFY(closed.wait(5000));
+        } else {
+            screen_->close();
+        }
+        QTRY_VERIFY(::kill(child, 0) != 0);
     }
 
     void showsTextInTheWindowTitle() {

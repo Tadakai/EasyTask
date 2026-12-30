@@ -74,12 +74,13 @@ std::optional<QString> IsolatedScreen::launch(const QString& command,
     if (!program->waitForStarted(3000)) {
         return QStringLiteral("Could not start %1: %2").arg(executable, program->errorString());
     }
-    programs_.push_back(std::move(program));
+    const qint64 group = program->processId();
+    programs_.push_back({std::move(program), group});
     return std::nullopt;
 }
 
 bool IsolatedScreen::programRunning() const {
-    return !programs_.empty() && programs_.back()->state() != QProcess::NotRunning;
+    return !programs_.empty() && programs_.back().process->state() != QProcess::NotRunning;
 }
 
 bool IsolatedScreen::hasWindow() const {

@@ -50,6 +50,12 @@ signals:
     void closed();
 
 private:
+    struct Launched {
+        std::unique_ptr<QProcess> process;
+        qint64 group; ///< Outlives the first process, which may exit early.
+    };
+
+    void stopPrograms();
     std::optional<QString> startServer(const QSize& size);
 
     QString windowTitle_;
@@ -58,7 +64,7 @@ private:
     std::unique_ptr<QProcess> server_;
     std::unique_ptr<Connection> control_;
     std::unique_ptr<InputRecorder> recorder_;
-    std::vector<std::unique_ptr<QProcess>> programs_;
+    std::vector<Launched> programs_;
     ScreenPlayer player_;
 };
 
