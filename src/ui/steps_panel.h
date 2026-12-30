@@ -3,17 +3,16 @@
 #include "ui/macro_session.h"
 #include "ui/step_editor.h"
 
-#include <QGroupBox>
+#include <QWidget>
 
 class QHBoxLayout;
 class QListWidget;
 class QPushButton;
-class QStackedWidget;
 
 namespace easytask {
 
 /// The ordered list of steps and the buttons that change it.
-class StepsPanel : public QGroupBox {
+class StepsPanel : public QWidget {
     Q_OBJECT
 
 public:
@@ -34,7 +33,6 @@ private:
 
     MacroSession& session_;
     QListWidget* list_ = nullptr;
-    QStackedWidget* pages_ = nullptr; ///< The empty hint or the list.
     std::vector<QPushButton*> addButtons_;
     QPushButton* edit_ = nullptr;
     QPushButton* delete_ = nullptr;

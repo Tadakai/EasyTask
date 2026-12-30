@@ -14,7 +14,7 @@ public:
     explicit ClockView(QWidget* parent = nullptr);
 
     void setTimes(double recordingSeconds, double playbackSeconds);
-    /// Colors the clock that is counting.
+    /// Highlights the clock that is counting.
     void setActive(bool recording, bool playing);
 
 signals:

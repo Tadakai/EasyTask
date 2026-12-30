@@ -1,30 +1,19 @@
 #include "ui/steps_panel.h"
 
-#include "ui/theme.h"
-
 #include <QHBoxLayout>
-#include <QLabel>
 #include <QListWidget>
 #include <QMessageBox>
 #include <QPushButton>
-#include <QStackedWidget>
 #include <QVBoxLayout>
 
 namespace easytask {
 
 StepsPanel::StepsPanel(MacroSession& session, QWidget* parent)
-    : QGroupBox(tr("Macro steps"), parent), session_(session), list_(new QListWidget),
-      pages_(new QStackedWidget) {
+    : QWidget(parent), session_(session), list_(new QListWidget) {
     auto* layout = new QVBoxLayout(this);
-    layout->addWidget(hintLabel(tr("Steps run from top to bottom. Double-click one to edit it.")));
-    auto* empty = hintLabel(tr("No steps yet.\n\nRecord your actions with step 2, or add them "
-                               "one by one with the buttons below."));
-    empty->setAlignment(Qt::AlignCenter);
+    layout->setContentsMargins(0, 0, 0, 0);
     list_->setAlternatingRowColors(true);
-    pages_->setMinimumWidth(440);
-    pages_->addWidget(empty);
-    pages_->addWidget(list_);
-    layout->addWidget(pages_, 1);
+    layout->addWidget(list_, 1);
     layout->addLayout(buildAddRow());
     layout->addLayout(buildManageRow());
     connect(list_, &QListWidget::itemDoubleClicked, this, [this] { edit(); });
@@ -45,16 +34,15 @@ QPushButton* StepsPanel::makeButton(const QString& name, const QString& text, QH
 
 QHBoxLayout* StepsPanel::buildAddRow() {
     auto* row = new QHBoxLayout;
-    row->addWidget(new QLabel(tr("Add step:")));
     const auto button = [&](const QString& name, const QString& text, const Step& step) {
         auto* widget = makeButton(name, text, row);
         connect(widget, &QPushButton::clicked, this, [this, step] { add(step); });
         addButtons_.push_back(widget);
     };
-    button("Add click", tr("Click"), ClickStep{});
-    button("Add auto click", tr("Auto click"), AutoClickStep{});
-    button("Add wait", tr("Wait"), WaitStep{});
-    button("Add key", tr("Key"), KeyStep{});
+    button("Add click", tr("+ Click"), ClickStep{});
+    button("Add auto click", tr("+ Auto click"), AutoClickStep{});
+    button("Add wait", tr("+ Wait"), WaitStep{});
+    button("Add key", tr("+ Key"), KeyStep{});
     row->addStretch();
     return row;
 }
@@ -67,7 +55,6 @@ QHBoxLayout* StepsPanel::buildManageRow() {
     down_ = makeButton("Move down", tr("Move down"), row);
     row->addStretch();
     clear_ = makeButton("Clear all", tr("Clear all"), row);
-    setRole(clear_, "danger");
     connect(edit_, &QPushButton::clicked, this, [this] { edit(); });
     connect(delete_, &QPushButton::clicked, this, [this] {
         if (const auto selected = selectedRow(); selected && !session_.busy()) {
@@ -114,7 +101,6 @@ void StepsPanel::refresh(int selectedRow) {
         list_->addItem(QStringLiteral("%1. %2").arg(number++).arg(describe(step)));
     }
     list_->setCurrentRow(selectedRow);
-    pages_->setCurrentIndex(list_->count() > 0 ? 1 : 0);
     updateButtons();
 }
 

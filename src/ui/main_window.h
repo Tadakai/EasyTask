@@ -32,7 +32,6 @@ protected:
 
 private:
     void buildLayout();
-    QWidget* buildSidebar();
     void showSettings();
     void showHotkeys();
     void updateClocks();

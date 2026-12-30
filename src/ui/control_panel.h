@@ -7,9 +7,9 @@
 class QCheckBox;
 class QComboBox;
 class QDoubleSpinBox;
+class QGridLayout;
 class QPushButton;
 class QSpinBox;
-class QVBoxLayout;
 
 namespace easytask {
 
@@ -24,9 +24,8 @@ public:
     void showSettings();
 
 private:
-    void buildRecording(QVBoxLayout* layout);
-    void buildPlayback(QVBoxLayout* layout);
-    void buildHotkeys(QVBoxLayout* layout);
+    void buildOptions(QGridLayout* grid);
+    void buildActions(QGridLayout* grid);
     void readOptions();
     void readHotkeys();
     void refreshButtons();

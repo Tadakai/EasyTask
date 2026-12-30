@@ -4,9 +4,9 @@
 #include "ui/macro_session.h"
 
 #include <QComboBox>
-#include <QGroupBox>
+#include <QWidget>
 
-class QGridLayout;
+class QHBoxLayout;
 
 namespace easytask {
 
@@ -23,7 +23,7 @@ signals:
 };
 
 /// Chooses the program, screen size and keyboard layout.
-class ProgramPanel : public QGroupBox {
+class ProgramPanel : public QWidget {
     Q_OBJECT
 
 public:
@@ -33,7 +33,8 @@ public:
     void showSettings();
 
 private:
-    void addButtons(QGridLayout* grid);
+    QHBoxLayout* buildProgramRow();
+    QHBoxLayout* buildScreenRow();
     void reload();
     void fillList();
     void open();

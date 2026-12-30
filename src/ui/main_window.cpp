@@ -5,13 +5,11 @@
 #include "ui/steps_panel.h"
 
 #include <QCheckBox>
-#include <QHBoxLayout>
 #include <QLabel>
 #include <QMessageBox>
-#include <QScrollArea>
-#include <QScrollBar>
 #include <QStatusBar>
 #include <QTimer>
+#include <QVBoxLayout>
 
 namespace easytask {
 
@@ -46,38 +44,23 @@ MainWindow::~MainWindow() {
 
 void MainWindow::buildLayout() {
     auto* central = new QWidget;
-    auto* row = new QHBoxLayout(central);
-    row->addWidget(buildSidebar());
-    row->addWidget(new StepsPanel(session_), 1);
-    setCentralWidget(central);
-    status_ = new QLabel(tr("Start with step 1: choose a program."));
-    statusBar()->addWidget(status_, 1);
-    connect(floating_, &QCheckBox::toggled, this, &MainWindow::showFloatingClock);
-    resize(1120, 820);
-}
-
-/// The numbered cards; they scroll on screens too short to hold them.
-QWidget* MainWindow::buildSidebar() {
-    auto* content = new QWidget;
-    auto* column = new QVBoxLayout(content);
-    column->setContentsMargins(0, 0, 0, 0);
+    auto* column = new QVBoxLayout(central);
     program_ = new ProgramPanel(session_);
     control_ = new ControlPanel(session_);
     clock_ = new ClockView;
     floating_ = new QCheckBox(tr("Show the clocks in a separate window"));
     floating_->setObjectName("floatingClock");
     column->addWidget(program_);
+    column->addWidget(new StepsPanel(session_), 1);
     column->addWidget(control_);
     column->addWidget(clock_);
     column->addWidget(floating_);
-    column->addStretch();
-    auto* scroll = new QScrollArea;
-    scroll->setWidget(content);
-    scroll->setWidgetResizable(true);
-    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    const int scrollBarWidth = scroll->verticalScrollBar()->sizeHint().width();
-    scroll->setFixedWidth(content->sizeHint().width() + scrollBarWidth);
-    return scroll;
+    setCentralWidget(central);
+    status_ = new QLabel(tr("Choose a program."));
+    status_->setWordWrap(true);
+    statusBar()->addWidget(status_, 1);
+    connect(floating_, &QCheckBox::toggled, this, &MainWindow::showFloatingClock);
+    resize(520, 640);
 }
 
 void MainWindow::showSettings() {

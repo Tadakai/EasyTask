@@ -1,13 +1,10 @@
 #include "ui/control_panel.h"
 
-#include "ui/theme.h"
-
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QFileDialog>
 #include <QGridLayout>
-#include <QGroupBox>
 #include <QLabel>
 #include <QPushButton>
 #include <QSignalBlocker>
@@ -32,28 +29,47 @@ ControlPanel::ControlPanel(MacroSession& session, QWidget* parent)
     : QWidget(parent), session_(session), record_(new QPushButton), play_(new QPushButton),
       repeats_(new QSpinBox), forever_(new QCheckBox(tr("Forever"))), pause_(new QDoubleSpinBox),
       recordKey_(keyBox()), playKey_(keyBox()) {
-    auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(0, 0, 0, 0);
-    buildRecording(layout);
-    buildPlayback(layout);
-    buildHotkeys(layout);
+    auto* grid = new QGridLayout(this);
+    grid->setContentsMargins(0, 0, 0, 0);
+    buildOptions(grid);
+    buildActions(grid);
     connect(&session_, &MacroSession::stateChanged, this, &ControlPanel::refreshButtons);
     connect(&session_, &MacroSession::hotkeysChanged, this, &ControlPanel::refreshButtons);
     showSettings();
 }
 
-void ControlPanel::buildRecording(QVBoxLayout* layout) {
-    auto* group = new QGroupBox(tr("2. Record"));
-    auto* grid = new QGridLayout(group);
-    grid->addWidget(hintLabel(tr("Record what you do on the isolated screen, or add steps by "
-                                 "hand in the list.")),
-                    0, 0, 1, 2);
-    grid->addWidget(record_, 1, 0, 1, 2);
+void ControlPanel::buildOptions(QGridLayout* grid) {
+    repeats_->setRange(1, 1000000);
+    pause_->setRange(0, 100000);
+    recordKey_->setObjectName("recordKey");
+    grid->addWidget(new QLabel(tr("Repeat")), 0, 0);
+    grid->addWidget(repeats_, 0, 1);
+    grid->addWidget(forever_, 0, 2);
+    grid->addWidget(new QLabel(tr("Pause (s)")), 0, 3);
+    grid->addWidget(pause_, 0, 4);
+    grid->addWidget(new QLabel(tr("Record key")), 1, 0);
+    grid->addWidget(recordKey_, 1, 1);
+    grid->addWidget(new QLabel(tr("Run key")), 1, 3);
+    grid->addWidget(playKey_, 1, 4);
+    connect(repeats_, &QSpinBox::valueChanged, this, [this] { readOptions(); });
+    connect(forever_, &QCheckBox::toggled, this, [this](bool endless) {
+        repeats_->setEnabled(!endless);
+        readOptions();
+    });
+    connect(pause_, &QDoubleSpinBox::valueChanged, this, [this] { readOptions(); });
+    connect(recordKey_, &QComboBox::activated, this, [this] { readHotkeys(); });
+    connect(playKey_, &QComboBox::activated, this, [this] { readHotkeys(); });
+}
+
+void ControlPanel::buildActions(QGridLayout* grid) {
     auto* save = new QPushButton(tr("Save macro"));
     auto* load = new QPushButton(tr("Open macro"));
-    grid->addWidget(save, 2, 0);
-    grid->addWidget(load, 2, 1);
+    grid->addWidget(record_, 2, 0, 1, 3);
+    grid->addWidget(play_, 2, 3, 1, 2);
+    grid->addWidget(save, 3, 0, 1, 3);
+    grid->addWidget(load, 3, 3, 1, 2);
     connect(record_, &QPushButton::clicked, this, [this] { session_.toggleRecording(); });
+    connect(play_, &QPushButton::clicked, this, [this] { session_.togglePlayback(); });
     connect(save, &QPushButton::clicked, this, [this] {
         const QString path =
             QFileDialog::getSaveFileName(this, tr("Save macro"), "macro.json", macroFilter);
@@ -70,41 +86,6 @@ void ControlPanel::buildRecording(QVBoxLayout* layout) {
             session_.loadFrom(path);
         }
     });
-    layout->addWidget(group);
-}
-
-void ControlPanel::buildPlayback(QVBoxLayout* layout) {
-    auto* group = new QGroupBox(tr("3. Run"));
-    auto* grid = new QGridLayout(group);
-    repeats_->setRange(1, 1000000);
-    pause_->setRange(0, 100000);
-    grid->addWidget(new QLabel(tr("Repeat (times)")), 0, 0);
-    grid->addWidget(repeats_, 0, 1);
-    grid->addWidget(forever_, 0, 2);
-    grid->addWidget(new QLabel(tr("Pause (seconds)")), 1, 0);
-    grid->addWidget(pause_, 1, 1);
-    grid->addWidget(play_, 2, 0, 1, 3);
-    connect(play_, &QPushButton::clicked, this, [this] { session_.togglePlayback(); });
-    connect(repeats_, &QSpinBox::valueChanged, this, [this] { readOptions(); });
-    connect(forever_, &QCheckBox::toggled, this, [this](bool endless) {
-        repeats_->setEnabled(!endless);
-        readOptions();
-    });
-    connect(pause_, &QDoubleSpinBox::valueChanged, this, [this] { readOptions(); });
-    layout->addWidget(group);
-}
-
-void ControlPanel::buildHotkeys(QVBoxLayout* layout) {
-    recordKey_->setObjectName("recordKey");
-    auto* group = new QGroupBox(tr("Hotkeys"));
-    auto* grid = new QGridLayout(group);
-    grid->addWidget(new QLabel(tr("Record/stop")), 0, 0);
-    grid->addWidget(recordKey_, 0, 1);
-    grid->addWidget(new QLabel(tr("Run/stop")), 0, 2);
-    grid->addWidget(playKey_, 0, 3);
-    connect(recordKey_, &QComboBox::activated, this, [this] { readHotkeys(); });
-    connect(playKey_, &QComboBox::activated, this, [this] { readHotkeys(); });
-    layout->addWidget(group);
 }
 
 void ControlPanel::readOptions() {
@@ -147,8 +128,6 @@ void ControlPanel::refreshButtons() {
     const bool playing = session_.playing();
     record_->setText((recording ? tr("Stop recording (%1)") : tr("Record (%1)")).arg(s.recordKey));
     play_->setText((playing ? tr("Stop macro (%1)") : tr("Run macro (%1)")).arg(s.playKey));
-    setRole(record_, recording ? "stop" : "primary");
-    setRole(play_, playing ? "stop" : "primary");
     record_->setEnabled(!playing);
     play_->setEnabled(!recording);
 }
