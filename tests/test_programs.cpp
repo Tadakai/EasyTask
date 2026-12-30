@@ -1,3 +1,4 @@
+#include "system/environment.h"
 #include "system/program_catalog.h"
 
 #include <QtTest>
@@ -28,6 +29,17 @@ private slots:
         QCOMPARE(executableName("env A=1 /usr/bin/gimp"), QStringLiteral("gimp"));
         QVERIFY(executableName("steam steam://rungameid/1").isEmpty());
         QVERIFY(executableName("flatpak run org.example.App").isEmpty());
+    }
+
+    void isolatesChildPrograms() {
+        QProcessEnvironment base;
+        base.insert("WAYLAND_DISPLAY", "wayland-1");
+        base.insert("SWAYSOCK", "socket");
+        QCOMPARE(desktopName(base), QStringLiteral("sway"));
+        const auto child = isolatedEnvironment(":7", base);
+        QVERIFY(child.value("WAYLAND_DISPLAY") != "wayland-1");
+        QVERIFY(!child.contains("SWAYSOCK"));
+        QCOMPARE(child.value("DISPLAY"), QStringLiteral(":7"));
     }
 
     void detectsARunningProcess() {

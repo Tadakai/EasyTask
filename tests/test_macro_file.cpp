@@ -51,6 +51,12 @@ private slots:
         QCOMPARE(result.skippedSteps, 1);
     }
 
+    void replacesAnUnlistedKeyboardLayout() {
+        const auto path = write(R"({"format": "easytask-macro", "version": 1,
+            "settings": {"layout": "auto"}, "steps": []})");
+        QCOMPARE(loadMacro(path).macro->settings.layout, QStringLiteral("us"));
+    }
+
     void countsSkippedSteps() {
         const auto path = write(R"({"format": "easytask-macro", "version": 1,
             "steps": [{"type": "wait", "seconds": -1}, {"type": "wait", "seconds": 1}]})");

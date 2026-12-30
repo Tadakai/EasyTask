@@ -1,7 +1,5 @@
 #include "ui/macro_session.h"
 
-#include "system/keyboard_detect.h"
-
 #include <QFile>
 
 #include <algorithm>
@@ -133,18 +131,13 @@ void MacroSession::openProgram(const Program& program) {
         emit failed(*error);
         return;
     }
-    KeyboardLayout keyboard{macro_.settings.layout, {}};
-    if (keyboard.layout == "auto") {
-        keyboard = detectKeyboardLayout().keyboard;
-    }
-    const bool applied = screen_.setKeyboard(keyboard);
+    const bool applied = screen_.setKeyboard(macro_.settings.layout);
     applyHotkeys();
     if (const auto error = screen_.launch(program.command, program.workingDirectory)) {
         emit failed(*error);
         return;
     }
-    const QString name = applied ? (keyboard.layout + ' ' + keyboard.variant).trimmed()
-                                 : tr("default (setxkbmap failed)");
+    const QString name = applied ? macro_.settings.layout : tr("default (setxkbmap failed)");
     emit statusChanged(tr("Keyboard: %1. Move the isolated screen to another monitor.").arg(name));
 }
 

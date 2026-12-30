@@ -1,5 +1,4 @@
 #include "system/environment.h"
-#include "system/keyboard_detect.h"
 #include "system/program_catalog.h"
 #include "ui/main_window.h"
 #include "ui/theme.h"
@@ -52,9 +51,6 @@ int check(int argc, char** argv) {
     out << "DISPLAY (XWayland): " << environment.value("DISPLAY", "empty") << '\n';
     out << "Xephyr: " << QStandardPaths::findExecutable("Xephyr") << '\n';
     out << "setxkbmap: " << QStandardPaths::findExecutable("setxkbmap") << '\n';
-    const DetectedLayout layout = detectKeyboardLayout();
-    out << "Keyboard: " << layout.keyboard.layout << ' ' << layout.keyboard.variant << " (from "
-        << layout.source << ")\n";
     out << "Programs found: " << installedPrograms().size() << '\n';
     const QStringList missing = missingRequirements();
     out << (missing.isEmpty() ? QStringLiteral("Ready.") : "Missing: " + missing.join(", "))

@@ -3,13 +3,17 @@
 #include "core/step.h"
 
 #include <QSize>
+#include <QStringList>
 
 namespace easytask {
+
+/// XKB codes of the offered keyboard layouts; the first one is the default.
+inline const QStringList keyboardLayouts{"us", "gb", "br", "es", "latam", "fr", "de", "ru"};
 
 struct Settings {
     QString program;
     QSize screenSize{1280, 720};
-    QString layout = QStringLiteral("auto");
+    QString layout = keyboardLayouts.first();
     int repeats = 10;
     bool repeatForever = false;
     double pauseSeconds = 1;

@@ -72,7 +72,7 @@ private slots:
             QSKIP("needs setxkbmap");
         }
         const int usCode = screen_->keyCode("a");
-        QVERIFY(screen_->setKeyboard({"fr", {}}));
+        QVERIFY(screen_->setKeyboard("fr"));
         QVERIFY(screen_->keyCode("a") != usCode);
     }
 

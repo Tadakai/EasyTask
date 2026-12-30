@@ -158,14 +158,11 @@ int IsolatedScreen::keyCode(const QString& keysymName) const {
     return control_ ? keyCodeFor(*control_, keysymName) : 0;
 }
 
-bool IsolatedScreen::setKeyboard(const KeyboardLayout& keyboard) {
+bool IsolatedScreen::setKeyboard(const QString& layout) {
     if (!isOpen() || QStandardPaths::findExecutable("setxkbmap").isEmpty()) {
         return false;
     }
-    QStringList arguments{"-display", QString::fromLatin1(display_), "-layout", keyboard.layout};
-    if (!keyboard.variant.isEmpty()) {
-        arguments << "-variant" << keyboard.variant;
-    }
+    const QStringList arguments{"-display", QString::fromLatin1(display_), "-layout", layout};
     // The timeout keeps a stuck command from freezing the window.
     const bool applied = runCommand("setxkbmap", arguments).has_value();
     // A new connection reads the new key map.

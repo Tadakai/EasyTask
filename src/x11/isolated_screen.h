@@ -1,6 +1,5 @@
 #pragma once
 
-#include "system/keyboard_parsers.h"
 #include "x11/input_recorder.h"
 #include "x11/screen_player.h"
 
@@ -28,7 +27,7 @@ public:
     QSize size() const { return size_; }
     ScreenPlayer& player() { return player_; }
 
-    bool setKeyboard(const KeyboardLayout& keyboard);
+    bool setKeyboard(const QString& layout);
     int keyCode(const QString& keysymName) const;
     /// Keeps the hotkeys from reaching the programs on the screen.
     void reserveKeys(const QStringList& keysymNames);

@@ -35,7 +35,8 @@ Settings settingsFromJson(const QJsonObject& o) {
     s.program = o["program"].toString();
     s.screenSize = {std::clamp(o["width"].toInt(s.screenSize.width()), 100, 9999),
                     std::clamp(o["height"].toInt(s.screenSize.height()), 100, 9999)};
-    s.layout = o["layout"].toString(s.layout);
+    const QString layout = o["layout"].toString();
+    s.layout = keyboardLayouts.contains(layout) ? layout : s.layout;
     s.repeats = std::clamp(o["repeats"].toInt(s.repeats), 1, 1'000'000);
     s.repeatForever = o["forever"].toBool(s.repeatForever);
     s.pauseSeconds = std::clamp(o["pauseSeconds"].toDouble(s.pauseSeconds), 0.0, 100'000.0);

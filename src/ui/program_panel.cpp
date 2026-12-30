@@ -35,13 +35,13 @@ void LazyComboBox::showPopup() {
 ProgramPanel::ProgramPanel(MacroSession& session, QWidget* parent)
     : QGroupBox(tr("1. Program"), parent), session_(session), program_(new LazyComboBox),
       size_(editableBox({"1024x768", "1280x720", "1600x900", "1920x1080"})),
-      layout_(editableBox({"auto", "br", "us", "pt", "latam", "es"})) {
+      layout_(new QComboBox) {
+    layout_->addItems(keyboardLayouts);
     program_->setEditable(true);
     program_->setInsertPolicy(QComboBox::NoInsert);
     program_->setMinimumContentsLength(30);
     program_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     program_->lineEdit()->setPlaceholderText(tr("Search a program or type a command"));
-    layout_->setToolTip(tr("\"auto\" uses the layout you are typing with now"));
     auto* grid = new QGridLayout(this);
     grid->addWidget(hintLabel(tr("Pick the application the macro will control.")), 0, 0, 1, 4);
     grid->addWidget(program_, 1, 0, 1, 4);
@@ -99,7 +99,7 @@ void ProgramPanel::showSettings() {
     program_->setEditText(s.program);
     size_->setEditText(
         QStringLiteral("%1x%2").arg(s.screenSize.width()).arg(s.screenSize.height()));
-    layout_->setEditText(s.layout);
+    layout_->setCurrentText(s.layout);
 }
 
 Program ProgramPanel::chosen(const QString& text) const {
@@ -149,7 +149,7 @@ void ProgramPanel::open() {
     Settings& settings = session_.settings();
     settings.program = text;
     settings.screenSize = screenSize;
-    settings.layout = layout_->currentText().trimmed();
+    settings.layout = layout_->currentText();
     session_.persist();
     session_.openProgram(chosen(text));
     QTimer::singleShot(3000, this, [this] { session_.screen().fitWindow(); });
